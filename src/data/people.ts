@@ -24,7 +24,7 @@ export const PEOPLE: Record<string, string | null> = {
   "Eren Yildiz": "https://erenyildiz33.github.io/",
   "Saad Ahmed": "https://www.saadahmedch.com/",
   "Yaman Sangar": "https://ee.calpoly.edu/faculty/ysangar",
-  "Pedram Khalili":
+  "Pedram Khalili Amiri":
     "https://appliedphysics.northwestern.edu/people/faculty/pedram-khalili.html",
   "Josiah Hester": "https://josiahhester.com/",
 };
