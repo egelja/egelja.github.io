@@ -5,34 +5,29 @@ import PdfViewer from "@/components/shared/PdfViewer.tsx";
 ---
 
 <BaseLayout title="CV">
-  <div class="flex items-center justify-between mb-6">
+  <div class="flex items-center justify-between mb-2">
     <h1
       class="font-serif font-extrabold text-4xl leading-tight text-gray-900 dark:text-gray-100"
     >
       CV
     </h1>
-    <div class="flex gap-6">
-      <a
-        href="/resume-Nikola_Maruszewski.pdf"
-        download
-        class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
-      >
-        Short CV
-      </a>
-      <a
-        href="/cv-Nikola_Maruszewski.pdf"
-        download
-        class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
-      >
-        Download
-      </a>
-    </div>
+    <a
+      href="/cv-Nikola_Maruszewski.pdf"
+      download
+      class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
+    >
+      Download
+    </a>
   </div>
+  <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">
+    A 2-page <Link href="/resume-Nikola_Maruszewski.pdf">short CV</Link> is also
+    available.
+  </p>
 
   <PdfViewer
     client:only="preact"
     src="/cv-Nikola_Maruszewski.pdf"
-    title="Nikola Vuk Maruszewski — CV"
+    title="Nikola V. Maruszewski — CV"
   >
     PDF viewer not loading? <Link href="/cv-Nikola_Maruszewski.pdf"
       >Download CV directly.</Link
