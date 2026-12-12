@@ -11,19 +11,28 @@ import PdfViewer from "@/components/shared/PdfViewer.tsx";
     >
       CV
     </h1>
-    <a
-      href="/cv-Nikola_Maruszewski.pdf"
-      download
-      class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
-    >
-      Download
-    </a>
+    <div class="flex gap-6">
+      <a
+        href="/resume-Nikola_Maruszewski.pdf"
+        download
+        class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
+      >
+        Short CV
+      </a>
+      <a
+        href="/cv-Nikola_Maruszewski.pdf"
+        download
+        class="text-xs font-bold uppercase tracking-widest text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 transition-colors"
+      >
+        Download
+      </a>
+    </div>
   </div>
 
   <PdfViewer
     client:only="preact"
     src="/cv-Nikola_Maruszewski.pdf"
-    title="Nikola V. Maruszewski — CV"
+    title="Nikola Vuk Maruszewski — CV"
   >
     PDF viewer not loading? <Link href="/cv-Nikola_Maruszewski.pdf"
       >Download CV directly.</Link

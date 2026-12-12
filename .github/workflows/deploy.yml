@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch: # Allows manual triggering from the Actions tab
+  repository_dispatch:
+    types: [cv-updated] # Sent by egelja/resume after it publishes new PDFs
 
 # Set permissions for the GITHUB_TOKEN to allow deployment
 permissions:
@@ -23,6 +25,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download CV PDFs from egelja/resume
+        run: |
+          for f in cv-Nikola_Maruszewski resume-Nikola_Maruszewski; do
+            curl -fsSL -o "public/$f.pdf" "https://github.com/egelja/resume/releases/download/latest/$f.pdf"
+          done
 
       - name: Install, build, and upload your site
         uses: withastro/action@v3

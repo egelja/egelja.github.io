@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "fetch:cv": "for f in cv-Nikola_Maruszewski resume-Nikola_Maruszewski; do curl -fsSL -o public/$f.pdf https://github.com/egelja/resume/releases/download/latest/$f.pdf; done"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
