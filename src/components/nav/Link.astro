@@ -60,13 +60,11 @@ const linkClasses = twMerge(
   {...rest}
 >
   <!-- Comments to gobble whitespace while allowing proper auto formatting. -->
-  <span class="inline">
-    <slot />
-  </span><!---
+  <span class="inline"><slot /></span><!---
 -->{
     outgoing &&
       /* prettier-ignore */
-      <><span class="inline-block align-middle -translate-y-0.5" aria-hidden="true">
+      <>{" "}<span class="inline-block align-middle -translate-y-0.5" aria-hidden="true">
           <Icon name="flowbite:arrow-up-right-from-square-outline" aria-hidden="true" />
         </span><span class="sr-only"> (opens in new tab)</span></>
   }<!--
