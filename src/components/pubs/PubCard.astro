@@ -36,6 +36,8 @@ import Person from "@/components/shared/Person.astro";
 const MY_NAME = "Nikola Vuk Maruszewski";
 
 interface Props {
+  /** Short name used as the article's id, for /pubs#<anchor> links. */
+  anchor: string;
   /** Unique per pub (the collection entry id); used for element ids. */
   id: string;
   title: string;
@@ -52,7 +54,7 @@ interface Props {
   citations: { ieee: string; acm: string };
 }
 
-const { id, title, authors, venue, date, pdf, badges, arxiv, doi, equalContributorIndices, bibtex, citations } = Astro.props;
+const { id, anchor, title, authors, venue, date, pdf, badges, arxiv, doi, equalContributorIndices, bibtex, citations } = Astro.props;
 const citeId = `cite-${id}`;
 const externalLinks = [
   arxiv && { label: "arXiv", href: `https://arxiv.org/abs/${arxiv}` },
@@ -71,10 +73,20 @@ const dateStr = date.toLocaleDateString("en-US", {
 }).replace("/", ".");
 ---
 
-<article class="py-10 md:py-14 flex flex-col items-center gap-4 text-center">
+<article id={anchor} class="group py-10 md:py-14 flex flex-col items-center gap-4 text-center scroll-mt-24">
   <h2 class="font-serif font-bold text-2xl md:text-3xl text-gray-900 dark:text-gray-100 leading-snug max-w-2xl">
     {title}
+    <a
+      href={`#${anchor}`}
+      data-copy-anchor
+      aria-label={`Copy link to ${title}`}
+      class="inline-flex align-middle -translate-y-0.5 p-1 rounded text-gray-600 dark:text-gray-400 hover:text-accent hover:bg-tint opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
+    >
+      <Icon name="heroicons:link-20-solid" data-icon-link class="w-5 h-5" aria-hidden="true" />
+      <Icon name="heroicons:check-20-solid" data-icon-check class="w-5 h-5 hidden" aria-hidden="true" />
+    </a>
   </h2>
+  <span data-anchor-status role="status" aria-live="polite" aria-atomic="true" class="sr-only"></span>
 
   <div class="flex flex-col items-center gap-2">
     <p class="text-sm text-gray-700 dark:text-gray-300 max-w-2xl leading-relaxed">

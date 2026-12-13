@@ -6,6 +6,16 @@ import { getCollection } from "astro:content";
 const pubs = (await getCollection("pubs")).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+
+// Anchors become element ids and shared links, so they must be unique.
+const seen = new Map<string, string>();
+for (const pub of pubs) {
+  const other = seen.get(pub.data.anchor);
+  if (other) {
+    throw new Error(`Pubs "${other}" and "${pub.id}" share anchor "${pub.data.anchor}"`);
+  }
+  seen.set(pub.data.anchor, pub.id);
+}
 ---
 
 <BaseLayout title="Publications">
@@ -30,6 +40,7 @@ const pubs = (await getCollection("pubs")).sort(
       pubs.map((pub) => (
         <PubCard
           id={pub.id}
+          anchor={pub.data.anchor}
           title={pub.data.title}
           authors={pub.data.authors}
           venue={pub.data.venue}
@@ -90,6 +101,27 @@ const pubs = (await getCollection("pubs")).sort(
           toggle.setAttribute("aria-expanded", String(!open));
           setLabel(toggle, open ? "Cite" : "Hide citation");
           panel.toggleAttribute("data-open", !open); // animated in PubCard's CSS
+          return;
+        }
+
+        // "#" link next to a title: copy the full URL and update the address bar.
+        const anchorLink = target.closest<HTMLAnchorElement>("[data-copy-anchor]");
+        if (anchorLink) {
+          e.preventDefault();
+          const hash = anchorLink.getAttribute("href")!;
+          history.replaceState(null, "", hash);
+          if (!(await copyText(location.origin + location.pathname + hash))) return;
+          const linkIcon = anchorLink.querySelector("[data-icon-link]");
+          const checkIcon = anchorLink.querySelector("[data-icon-check]");
+          const status = anchorLink.closest("article")?.querySelector("[data-anchor-status]");
+          linkIcon?.classList.add("hidden");
+          checkIcon?.classList.remove("hidden");
+          if (status) status.textContent = "Link copied to clipboard.";
+          setTimeout(() => {
+            linkIcon?.classList.remove("hidden");
+            checkIcon?.classList.add("hidden");
+            if (status) status.textContent = "";
+          }, 2000);
           return;
         }
 

@@ -34,6 +34,8 @@ const pubs = defineCollection({
         )
         .optional(),
       equalContributorIndices: z.array(z.number()).optional(),
+      // Short name for links to this paper: marusz.com/pubs#<anchor>.
+      anchor: z.string().regex(/^[a-z0-9-]+$/, "lowercase letters, digits and hyphens only"),
     })
     .transform(({ bibtex, venue, ...rest }) => {
       const p = parsePub(bibtex);
