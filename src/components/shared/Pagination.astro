@@ -40,13 +40,13 @@ const getPageHref = (page: number) =>
             <span
               aria-current="page"
               aria-label={`Page ${page}, current page`}
-              class="px-3 py-1 rounded text-sm font-bold bg-blurple-600 dark:bg-blurple-400 text-white dark:text-gray-900"
+              class="px-3 py-1 rounded text-sm font-bold bg-fill text-on-fill"
             >
               {page}
             </span>
           ) : (
             <Link href={getPageHref(page)} noColor noUnderline aria-label={`Page ${page}`}>
-              <span class="px-3 py-1 rounded text-sm hover:bg-blurple-100 dark:hover:bg-blurple-900 transition-colors">
+              <span class="px-3 py-1 rounded text-sm hover:bg-tint transition-colors">
                 {page}
               </span>
             </Link>
