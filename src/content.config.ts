@@ -48,7 +48,7 @@ const pubs = defineCollection({
         doi: p.doi,
         arxiv: p.arxiv,
         bibtex: cleanBibtex(bibtex),
-        // HTML (italics only), rendered on the page and copied as plain text.
+        // Text segments (some italic), rendered on the page and copied as plain text.
         citations: { ieee: formatIEEE(p), acm: formatACM(p) },
       };
     }),

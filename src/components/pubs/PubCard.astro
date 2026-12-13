@@ -1,6 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import type { Segment } from "@/lib/bibtex";
 
 import acmAvailable from "@/images/badges/acm-available.png";
 import acmFunctional from "@/images/badges/acm-functional.png";
@@ -50,8 +51,8 @@ interface Props {
   doi?: string;
   equalContributorIndices?: number[];
   bibtex: string;
-  /** HTML (italics only) for each plain-text style. */
-  citations: { ieee: string; acm: string };
+  /** Each plain-text style as text segments, some italic. */
+  citations: { ieee: Segment[]; acm: Segment[] };
 }
 
 const { id, anchor, title, authors, venue, date, pdf, badges, arxiv, doi, equalContributorIndices, bibtex, citations } = Astro.props;
@@ -207,7 +208,7 @@ const dateStr = date.toLocaleDateString("en-US", {
           hidden
           class="rounded-md bg-ink text-on-ink p-4"
         >
-          <p data-cite-text class="text-sm leading-relaxed" set:html={citations[key]} />
+          <p data-cite-text class="text-sm leading-relaxed">{citations[key].map((seg) => (seg.italic ? <i>{seg.text}</i> : seg.text))}</p>
         </div>
       ))}
     </div>

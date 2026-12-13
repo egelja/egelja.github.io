@@ -136,8 +136,17 @@ function initials(first: string): string {
 }
 
 // --- Plain-text citations --------------------------------------------------
-// Formatters return HTML (italics only); the page renders it and the Copy
-// button copies its textContent, so the copied text is plain.
+// Formatters return segments of plain text, some marked italic. The page
+// renders each segment as text (Astro escapes it), and the Copy button copies
+// the rendered textContent, so the copied citation is plain text.
+
+export interface Segment {
+  text: string;
+  italic?: boolean;
+}
+
+/** A piece of a citation while it is being built: plain text or a segment. */
+type Piece = string | Segment;
 
 const MONTHS_FULL = [
   "January", "February", "March", "April", "May", "June",
@@ -149,22 +158,33 @@ const PUBLISHER_SHORT: Record<string, string> = {
   "Institute of Electrical and Electronics Engineers": "IEEE",
 };
 
-/** Escape text for HTML. */
-const t = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const it = (html: string) => `<i>${html}</i>`;
+const it = (text: string): Segment => ({ text, italic: true });
+
+/** Flatten pieces into segments, merging adjacent runs with the same style. */
+function segments(pieces: Piece[]): Segment[] {
+  const out: Segment[] = [];
+  for (const piece of pieces) {
+    const seg = typeof piece === "string" ? { text: piece } : piece;
+    if (!seg.text) continue;
+    const last = out[out.length - 1];
+    if (last && !!last.italic === !!seg.italic) last.text += seg.text;
+    else out.push({ ...seg });
+  }
+  return out;
+}
+
 /** End a sentence with a period unless it already ends in punctuation. */
-const sentence = (html: string) => (/[.?!]$/.test(html) ? html : `${html}.`);
+const sentence = (text: string) => (/[.?!]$/.test(text) ? text : `${text}.`);
 
 function joinNames(list: string[]): string {
   if (list.length <= 2) return list.join(" and ");
   return `${list.slice(0, -1).join(", ")}, and ${list[list.length - 1]}`;
 }
 
-/** Venue name with its series, e.g. "… Sensing Systems (SenSys ’27)". */
+/** Venue name with its series, e.g. "… Sensing Systems (SenSys '27)". */
 function venueWithSeries(f: Record<string, string>): string {
-  const bt = t(f.booktitle ?? "");
-  return f.series ? `${bt} (${t(f.series)})` : bt;
+  const bt = f.booktitle ?? "";
+  return f.series ? `${bt} (${f.series})` : bt;
 }
 
 /** biblatex eventdate "2027-05-17/2027-05-20" -> "May 17–20, 2027". */
@@ -180,95 +200,97 @@ function eventDates(eventdate?: string): string | undefined {
 }
 
 /** IEEE style, listing every author (no "et al."). */
-export function formatIEEE(p: ParsedPub): string {
+export function formatIEEE(p: ParsedPub): Segment[] {
   const f = p.fields;
   const authors = joinNames(
     p.names.map(({ first, last }) => [initials(first), last].filter(Boolean).join(" ")),
   );
   // Quotes inside the (already double-quoted) title become single quotes.
-  const title = t(p.title.replace(/\u201C/g, "\u2018").replace(/\u201D/g, "\u2019"));
-  const tail: string[] = [];
+  const title = p.title.replace(/\u201C/g, "\u2018").replace(/\u201D/g, "\u2019");
+  const tail: Piece[][] = [];
 
   switch (p.type) {
     case "inproceedings":
-    case "conference": {
-      const venue = venueWithSeries(f);
-      tail.push(`in ${it(venue)}`);
+    case "conference":
+      tail.push(["in ", it(venueWithSeries(f))]);
       // Where the conference was held (biblatex `location`); `address` on an
       // inproceedings entry is the publisher's city, so it isn't used here.
-      if (f.location) tail.push(t(f.location));
-      if (f.pages) tail.push(`pp. ${t(f.pages)}`);
-      tail.push(String(p.year));
+      if (f.location) tail.push([f.location]);
+      if (f.pages) tail.push([`pp. ${f.pages}`]);
+      tail.push([String(p.year)]);
       break;
-    }
     case "article":
-      if (f.journal) tail.push(it(t(f.journal)));
-      if (f.volume) tail.push(`vol. ${t(f.volume)}`);
-      if (f.number) tail.push(`no. ${t(f.number)}`);
-      if (f.pages) tail.push(`pp. ${t(f.pages)}`);
-      tail.push(p.month ? `${MONTHS_IEEE[p.month - 1]} ${p.year}` : String(p.year));
+      if (f.journal) tail.push([it(f.journal)]);
+      if (f.volume) tail.push([`vol. ${f.volume}`]);
+      if (f.number) tail.push([`no. ${f.number}`]);
+      if (f.pages) tail.push([`pp. ${f.pages}`]);
+      tail.push([p.month ? `${MONTHS_IEEE[p.month - 1]} ${p.year}` : String(p.year)]);
       break;
     case "mastersthesis":
     case "phdthesis":
-      tail.push(p.type === "mastersthesis" ? "M.S. thesis" : "Ph.D. dissertation");
-      if (f.school) tail.push(t(f.school));
-      if (f.address) tail.push(t(f.address));
-      tail.push(String(p.year));
+      tail.push([p.type === "mastersthesis" ? "M.S. thesis" : "Ph.D. dissertation"]);
+      if (f.school) tail.push([f.school]);
+      if (f.address) tail.push([f.address]);
+      tail.push([String(p.year)]);
       break;
     default:
-      if (f.howpublished) tail.push(t(f.howpublished));
-      tail.push(String(p.year));
+      if (f.howpublished) tail.push([f.howpublished]);
+      tail.push([String(p.year)]);
   }
 
-  let out = `${authors}, \u201C${title},\u201D ${tail.join(", ")}.`;
-  if (p.doi) out += ` doi: ${t(p.doi)}.`;
-  else if (p.arxiv) out += ` arXiv:${t(p.arxiv)}.`;
-  return out;
+  const pieces: Piece[] = [
+    `${authors}, \u201C${title},\u201D `,
+    ...tail.flatMap((group, i) => (i === 0 ? group : [", ", ...group])),
+    ".",
+  ];
+  if (p.doi) pieces.push(` doi: ${p.doi}.`);
+  else if (p.arxiv) pieces.push(` arXiv:${p.arxiv}.`);
+  return segments(pieces);
 }
 
 /** ACM Reference Format, as printed on ACM papers. */
-export function formatACM(p: ParsedPub): string {
+export function formatACM(p: ParsedPub): Segment[] {
   const f = p.fields;
-  const parts = [sentence(joinNames(p.authors.map(t))), `${p.year}.`];
+  const pieces: Piece[] = [`${sentence(joinNames(p.authors))} ${p.year}. `];
 
   switch (p.type) {
     case "inproceedings":
     case "conference": {
-      parts.push(sentence(t(p.title)));
-      const where = [venueWithSeries(f), eventDates(f.eventdate), f.location && t(f.location)];
-      parts.push(`In ${it(where.filter(Boolean).join(", "))}.`);
+      pieces.push(`${sentence(p.title)} In `);
+      const where = [venueWithSeries(f), eventDates(f.eventdate), f.location];
+      pieces.push(it(where.filter(Boolean).join(", ")), ".");
       const pub = [
-        f.publisher && t(PUBLISHER_SHORT[f.publisher] ?? f.publisher),
-        f.publisher && f.address && t(f.address),
-        f.pages ? t(f.pages) : f.numpages && `${t(f.numpages)} pages`,
+        f.publisher && (PUBLISHER_SHORT[f.publisher] ?? f.publisher),
+        f.publisher && f.address,
+        f.pages ? f.pages : f.numpages && `${f.numpages} pages`,
       ].filter(Boolean);
-      if (pub.length) parts.push(`${pub.join(", ")}.`);
+      if (pub.length) pieces.push(` ${pub.join(", ")}.`);
       break;
     }
     case "article": {
-      parts.push(sentence(t(p.title)));
-      let j = it(t(f.journal ?? ""));
-      if (f.volume) j += ` ${t(f.volume)}`;
-      if (f.number) j += `, ${t(f.number)}`;
-      if (p.month) j += ` (${MONTHS_FULL[p.month - 1]} ${p.year})`;
-      if (f.pages) j += `, ${t(f.pages)}`;
-      parts.push(`${j}.`);
+      pieces.push(`${sentence(p.title)} `, it(f.journal ?? ""));
+      let rest = "";
+      if (f.volume) rest += ` ${f.volume}`;
+      if (f.number) rest += `, ${f.number}`;
+      if (p.month) rest += ` (${MONTHS_FULL[p.month - 1]} ${p.year})`;
+      if (f.pages) rest += `, ${f.pages}`;
+      pieces.push(`${rest}.`);
       break;
     }
     case "mastersthesis":
     case "phdthesis":
-      parts.push(sentence(it(t(p.title))));
-      parts.push(p.type === "mastersthesis" ? t("Master's thesis.") : "Ph.D. Dissertation.");
-      parts.push(`${[f.school, f.address].filter(Boolean).map((x) => t(x!)).join(", ")}.`);
+      pieces.push(it(p.title), /[.?!]$/.test(p.title) ? " " : ". ");
+      pieces.push(p.type === "mastersthesis" ? "Master's thesis." : "Ph.D. Dissertation.");
+      pieces.push(` ${[f.school, f.address].filter(Boolean).join(", ")}.`);
       break;
     default:
-      parts.push(sentence(t(p.title)));
-      if (f.howpublished) parts.push(sentence(t(f.howpublished)));
+      pieces.push(sentence(p.title));
+      if (f.howpublished) pieces.push(` ${sentence(f.howpublished)}`);
   }
 
-  if (p.doi) parts.push(`https://doi.org/${t(p.doi)}`);
-  else if (p.arxiv) parts.push(`arXiv:${t(p.arxiv)}`);
-  return parts.join(" ");
+  if (p.doi) pieces.push(` https://doi.org/${p.doi}`);
+  else if (p.arxiv) pieces.push(` arXiv:${p.arxiv}`);
+  return segments(pieces);
 }
 
 /** Normalize the entry for copying: drop trailing whitespace and blank edges. */
