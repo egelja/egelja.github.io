@@ -23,11 +23,13 @@ const pubs = (await getCollection("pubs")).sort(
   </section>
 
   <div
-    class="mt-10 divide-y-2 divide-blurple-600 dark:divide-blurple-400 border-t-2 border-b-2 border-blurple-600 dark:border-blurple-400"
+    id="pubs-list"
+    class="mt-10 divide-y-2 divide-line border-t-2 border-b-2 border-line"
   >
     {
       pubs.map((pub) => (
         <PubCard
+          id={pub.id}
           title={pub.data.title}
           authors={pub.data.authors}
           venue={pub.data.venue}
@@ -37,8 +39,100 @@ const pubs = (await getCollection("pubs")).sort(
           arxiv={pub.data.arxiv}
           doi={pub.data.doi}
           equalContributorIndices={pub.data.equalContributorIndices}
+          bibtex={pub.data.bibtex}
+          citations={pub.data.citations}
         />
       ))
     }
   </div>
+
+  <script>
+    import { copyText } from "@/lib/clipboard";
+
+    function selectTab(tab: HTMLButtonElement) {
+      const tabs = tab.closest("[role=tablist]")!.querySelectorAll<HTMLButtonElement>("[role=tab]");
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !selected;
+      });
+    }
+
+    const DURATION = 300; // matches .cite-panel's transition in PubCard.astro
+    const reducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Change the button text, animating its width from old to new.
+    function setLabel(btn: HTMLElement, text: string) {
+      const from = btn.offsetWidth;
+      btn.textContent = text;
+      if (reducedMotion()) return;
+      const to = btn.offsetWidth;
+      btn.animate([{ width: `${from}px` }, { width: `${to}px` }], {
+        duration: DURATION,
+        easing: "ease-out",
+      });
+    }
+
+    function setupPubsPage() {
+      const list = document.getElementById("pubs-list");
+      if (!list) return;
+
+      list.addEventListener("click", async (e) => {
+        const target = e.target as HTMLElement;
+
+        const toggle = target.closest<HTMLButtonElement>("[data-cite-toggle]");
+        if (toggle) {
+          const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+          if (!panel) return;
+          const open = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!open));
+          setLabel(toggle, open ? "Cite" : "Hide citation");
+          panel.toggleAttribute("data-open", !open); // animated in PubCard's CSS
+          return;
+        }
+
+        const tab = target.closest<HTMLButtonElement>("[data-cite-tab]");
+        if (tab) {
+          selectTab(tab);
+          return;
+        }
+
+        const copyBtn = target.closest<HTMLButtonElement>("[data-cite-copy]");
+        if (copyBtn) {
+          const panel = copyBtn.closest<HTMLElement>("[data-cite-panel]")!;
+          const active = panel.querySelector<HTMLElement>("[role=tabpanel]:not([hidden])");
+          const text = active?.querySelector("[data-cite-text]")?.textContent;
+          if (!active || !text || !(await copyText(text))) return;
+          const label = copyBtn.querySelector<HTMLElement>("[data-cite-copy-label]")!;
+          const status = panel.querySelector<HTMLElement>("[data-copy-status]");
+          label.textContent = "Copied!";
+          if (status) status.textContent = `${active.dataset.label} copied to clipboard.`;
+          setTimeout(() => {
+            label.textContent = "Copy";
+            if (status) status.textContent = "";
+          }, 2000);
+        }
+      });
+
+      // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+      list.addEventListener("keydown", (e) => {
+        const tab = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-cite-tab]");
+        if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        const tabs = Array.from(tab.closest("[role=tablist]")!.querySelectorAll<HTMLButtonElement>("[role=tab]"));
+        const i = tabs.indexOf(tab);
+        const next =
+          e.key === "Home" ? tabs[0]
+          : e.key === "End" ? tabs[tabs.length - 1]
+          : tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+        e.preventDefault();
+        selectTab(next);
+        next.focus();
+      });
+    }
+
+    document.addEventListener("astro:after-swap", setupPubsPage);
+    setupPubsPage();
+  </script>
 </BaseLayout>

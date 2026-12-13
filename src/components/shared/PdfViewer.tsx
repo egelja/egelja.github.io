@@ -258,12 +258,12 @@ export default function PdfViewerComponent({ src, title, children }: Props) {
   };
 
   const btnClass =
-    "p-1.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 disabled:opacity-40 transition-colors";
+    "p-1.5 rounded hover:bg-tint text-gray-600 dark:text-gray-400 disabled:opacity-40 transition-colors";
 
   return (
     <div
       ref={outerRef}
-      class="flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-900"
+      class="flex flex-col rounded-lg border-2 border-line overflow-hidden bg-surface"
       style={
         fakeFullscreen
           ? { position: "fixed", inset: 0, zIndex: 50, borderRadius: 0 }
@@ -273,7 +273,7 @@ export default function PdfViewerComponent({ src, title, children }: Props) {
       aria-label={title ?? "PDF viewer"}
     >
       {/* Toolbar */}
-      <div class="flex-none flex items-center gap-1 px-3 py-1.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700 text-sm">
+      <div class="flex-none flex items-center gap-1 px-3 py-1.5 border-b-2 border-line text-sm">
         <button
           onClick={prevPage}
           disabled={state !== "rendered" || pageNum <= 1}
@@ -345,7 +345,7 @@ export default function PdfViewerComponent({ src, title, children }: Props) {
 
         {/* Loading overlay */}
         {state === "loading" && (
-          <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900">
+          <div class="absolute inset-0 flex items-center justify-center bg-page">
             <div
               class="w-8 h-8 rounded-full border-2 border-gray-300 dark:border-gray-600 border-t-accent animate-spin"
               role="status"
@@ -356,7 +356,7 @@ export default function PdfViewerComponent({ src, title, children }: Props) {
 
         {/* Error overlay */}
         {state === "error" && (
-          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-white dark:bg-gray-900">
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center bg-page">
             <p class="text-sm text-gray-600 dark:text-gray-400">
               Unable to load PDF.
             </p>

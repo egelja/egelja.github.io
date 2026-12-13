@@ -13,10 +13,7 @@ html.no-transitions *::after {
 
 /* Match safe-area / overscroll background to the page background */
 html, body {
-  background-color: var(--color-blurple-50);
-}
-html.dark, html.dark body {
-  background-color: var(--color-blurple-900);
+  background-color: var(--color-page);
 }
 
 /* Smooth background/border transitions for dark mode toggle */
@@ -58,13 +55,41 @@ html.dark, html.dark body {
   --color-blurple-900: #101126;
   --color-blurple-950: #0b0c1f;
 
-  /* Accent — maps to blurple-600 in light mode */
-  --color-accent: #4d4dcc;
+  /*
+   * Color roles. Components use these instead of raw shades, so every
+   * element of a given kind looks the same; .dark below swaps the values.
+   *   page     page background
+   *   surface  raised cards
+   *   line     every border, divider and outline
+   *   accent   link and emphasis text
+   *   fill     solid/selected elements (primary button, badges, active tab,
+   *            current page); on-fill is the text on top of it
+   *   tint     hover and soft highlight (tags)
+   *   ink      code blocks (inset: light in light mode, darkest in dark);
+   *            on-ink is its text
+   * Rule of thumb: selected = fill, hover = tint, borders = line.
+   */
+  --color-page: #f0f0ff;     /* blurple-50 */
+  --color-surface: #ffffff;
+  --color-line: #4d4dcc;     /* blurple-600 */
+  --color-accent: #4d4dcc;   /* blurple-600 */
+  --color-fill: #3838a8;     /* blurple-700 */
+  --color-on-fill: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --color-tint: #e0e0ff;     /* blurple-100 */
+  --color-ink: #f0f0ff;      /* blurple-50: soft inset on white cards */
+  --color-on-ink: oklch(21% 0.034 264.665); /* gray-900 */
 }
 
-/* Accent shifts to blurple-300 in dark mode */
 .dark {
-  --color-accent: #a5a5fe;
+  --color-page: #101126;     /* blurple-900 */
+  --color-surface: #8585f814; /* blurple-400 at 8%: lifted above the page */
+  --color-line: #8585f8;     /* blurple-400 */
+  --color-accent: #a5a5fe;   /* blurple-300 */
+  --color-fill: #a5a5fe;     /* blurple-300 */
+  --color-on-fill: oklch(21% 0.034 264.665); /* gray-900 */
+  --color-tint: #8585f826;   /* blurple-400 at 15% */
+  --color-ink: #0b0c1f;      /* blurple-950: darker than the page */
+  --color-on-ink: oklch(96.7% 0.003 264.542); /* gray-100 */
 }
 
 /* pdf.js expects content-box — Tailwind preflight overrides to border-box which shifts text layer coordinates */

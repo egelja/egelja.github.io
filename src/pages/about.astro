@@ -98,7 +98,7 @@ const hasMore = newsItems.length > NEWS_DEFAULT_COUNT;
 
   <!-- News -->
   <section
-    class="py-10 md:py-16 border-t-2 border-blurple-600 dark:border-blurple-400"
+    class="py-10 md:py-16 border-t-2 border-line"
   >
     <h2
       class="font-serif font-bold text-2xl text-gray-900 dark:text-gray-100 mb-8"
@@ -138,6 +138,8 @@ const hasMore = newsItems.length > NEWS_DEFAULT_COUNT;
   </section>
 
   <script>
+    import { copyText } from "@/lib/clipboard";
+
     function setupAboutPage() {
       document
         .getElementById("copy-bio-btn")
@@ -152,27 +154,7 @@ const hasMore = newsItems.length > NEWS_DEFAULT_COUNT;
               .replace(/\s+([,.;:!?])/g, "$1")
               .trim() ?? "";
 
-          let success = false;
-          if (navigator.clipboard?.writeText) {
-            try {
-              await navigator.clipboard.writeText(text);
-              success = true;
-            } catch {}
-          }
-          if (!success) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.cssText =
-              "position:fixed;left:0;top:0;opacity:0;pointer-events:none";
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.setSelectionRange(0, ta.value.length);
-            try {
-              success = document.execCommand("copy");
-            } finally {
-              document.body.removeChild(ta);
-            }
-          }
+          const success = await copyText(text);
 
           if (success) {
             btn.textContent = "Copied!";

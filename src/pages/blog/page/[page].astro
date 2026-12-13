@@ -41,7 +41,7 @@ const { posts, currentPage, totalPages } = Astro.props;
   </section>
 
   <div
-    class="mt-10 divide-y divide-blurple-600 dark:divide-blurple-400 border-t-2 border-b-2 border-blurple-600 dark:border-blurple-400"
+    class="mt-10 divide-y divide-line border-t-2 border-b-2 border-line"
   >
     {posts.map((post) => <PostItem post={post} />)}
   </div>
