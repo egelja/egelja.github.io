@@ -29,6 +29,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@iconify-json/flowbite": "^1.2.7"
+    "@iconify-json/flowbite": "^1.2.7",
+    "@iconify-json/heroicons": "^1.2.3"
   }
 }
